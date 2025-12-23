@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="姓名与星星互动 - 输入姓名点亮对应星星">
+    <title>姓名与星星互动</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⭐</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: rgba(30, 30, 46, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .header {
+            background: linear-gradient(to right, #0f3460, #1a1a2e);
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 2px solid rgba(255, 215, 0, 0.3);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            color: #ffd700;
+            text-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            color: #b0b0b0;
+            margin-top: 8px;
+        }
+        
+        .content {
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .input-section {
+            width: 100%;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .input-label {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            display: block;
+            color: #e6e6e6;
+        }
+        
+        .name-input {
+            width: 100%;
+            max-width: 350px;
+            padding: 14px 18px;
+            font-size: 1.1rem;
+            border: 2px solid #2d4059;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .name-input:focus {
+            border-color: #ffd700;
+            box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
+        }
+        
+        .stars-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .star-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(45, 64, 89, 0.4);
+            transition: all 0.3s ease;
+            width: 140px;
+            height: 140px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+        }
+        
+        .star-card:hover, .star-card:active {
+            transform: translateY(-3px);
+            background: rgba(45, 64, 89, 0.6);
+        }
+        
+        .star-card.active {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: rgba(255, 215, 0, 0.4);
+            transform: translateY(-3px);
+        }
+        
+        .star {
+            font-size: 4rem;
+            color: #555;
+            transition: all 0.5s ease;
+            text-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+        }
+        
+        .star.active {
+            color: #ffd700;
+            text-shadow: 0 0 18px rgba(255, 215, 0, 0.8);
+            transform: scale(1.1) rotate(10deg);
+        }
+        
+        .name-indicator {
+            margin-top: 10px;
+            font-size: 1.1rem;
+            color: #b0b0b0;
+            text-align: center;
+            min-height: 30px;
+            padding: 0 10px;
+        }
+        
+        .instructions {
+            background: rgba(45, 64, 89, 0.4);
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 600px;
+        }
+        
+        .instructions h3 {
+            color: #ffd700;
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+        }
+        
+        .instructions ul {
+            padding-left: 18px;
+            color: #b0b0b0;
+            line-height: 1.5;
+        }
+        
+        .instructions li {
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+        
+        .highlight {
+            color: #ffd700;
+            font-weight: bold;
+        }
+        
+        .qr-section {
+            margin-top: 25px;
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 600px;
+        }
+        
+        .qr-section h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .qr-placeholder {
+            width: 180px;
+            height: 180px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 18px;
+            color: #888;
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(20, 20, 35, 0.8);
+        }
+        
+        /* 移动端优化 */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 0.9rem;
+            }
+            
+            .content {
+                padding: 20px 15px;
+            }
+            
+            .stars-container {
+                gap: 15px;
+            }
+            
+            .star-card {
+                width: 120px;
+                height: 120px;
+                padding: 15px;
+            }
+            
+            .star {
+                font-size: 3.2rem;
+            }
+            
+            .qr-placeholder {
+                width: 150px;
+                height: 150px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .stars-container {
+                gap: 12px;
+            }
+            
+            .star-card {
+                width: 100px;
+                height: 100px;
+                padding: 12px;
+            }
+            
+            .star {
+                font-size: 2.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>姓名与星星互动</h1>
+            <p class="subtitle">输入姓名，对应的星星会亮起</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <label class="input-label" for="nameInput">请输入姓名：</label>
+                <input type="text" id="nameInput" class="name-input" placeholder="输入姓名">
+            </div>
+            
+            <div class="stars-container">
+                <div class="star-card" id="star-card-jia">
+                    <div class="star" id="star-jia"><i class="fas fa-star"></i></div>
+                </div>
+                
+                <div class="star-card" id="star-card-yi">
+                    <div class="star" id="star-yi"><i class="fas fa-star"></i></div>
+                </div>
+                
+                <div class="star-card" id="star-card-bing">
+                    <div class="star" id="star-bing"><i class="fas fa-star"></i></div>
+                </div>
+                
+                <div class="star-card" id="star-card-ding">
+                    <div class="star" id="star-ding"><i class="fas fa-star"></i></div>
+                </div>
+            </div>
+            
+            <div class="name-indicator" id="nameIndicator">
+                星星对应：甲、乙、丙、丁
+            </div>
+            
+            <div class="instructions">
+                <h3>使用说明：</h3>
+                <ul>
+                    <li>输入 <span class="highlight">甲</span>、<span class="highlight">乙</span>、<span class="highlight">丙</span> 或 <span class="highlight">丁</span></li>
+                    <li>对应星星会亮起黄色</li>
+                    <li>点击星星也可以点亮</li>
+                    <li>按回车键随机点亮</li>
+                </ul>
+            </div>
+            
+            <div class="qr-section">
+                <h3>扫码分享此页面</h3>
+                <div class="qr-placeholder">
+                    <div>部署后生成二维码</div>
+                </div>
+                <p>将此网页部署后，使用二维码生成工具制作二维码，即可扫码访问</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>交互式星星点亮效果 | 部署后扫码访问</p>
+        </div>
+    </div>
+
+    <script>
+        // 获取输入框和星星元素
+        const nameInput = document.getElementById('nameInput');
+        const nameIndicator = document.getElementById('nameIndicator');
+        const stars = {
+            '甲': document.getElementById('star-jia'),
+            '乙': document.getElementById('star-yi'),
+            '丙': document.getElementById('star-bing'),
+            '丁': document.getElementById('star-ding')
+        };
+        
+        // 获取星星卡片元素
+        const starCards = {
+            '甲': document.getElementById('star-card-jia'),
+            '乙': document.getElementById('star-card-yi'),
+            '丙': document.getElementById('star-card-bing'),
+            '丁': document.getElementById('star-card-ding')
+        };
+        
+        // 监听输入事件
+        nameInput.addEventListener('input', function() {
+            const name = this.value.trim();
+            
+            // 更新指示器
+            if (name) {
+                nameIndicator.textContent = `当前输入：${name}`;
+            } else {
+                nameIndicator.textContent = "星星对应：甲、乙、丙、丁";
+            }
+            
+            // 如果是有效的姓名，点亮对应的星星
+            if (stars[name]) {
+                lightUpStar(name);
+            } else {
+                // 如果输入的不是有效姓名，重置所有星星
+                resetAllStars();
+            }
+        });
+        
+        // 点亮星星的函数
+        function lightUpStar(name) {
+            // 先重置所有星星
+            resetAllStars();
+            
+            // 点亮对应的星星
+            stars[name].classList.add('active');
+            starCards[name].classList.add('active');
+            
+            // 添加额外的动画效果
+            stars[name].style.animation = 'none';
+            setTimeout(() => {
+                stars[name].style.animation = 'pulse 0.5s';
+            }, 10);
+        }
+        
+        // 重置所有星星状态
+        function resetAllStars() {
+            for (const key in stars) {
+                stars[key].classList.remove('active');
+                starCards[key].classList.remove('active');
+                stars[key].style.animation = '';
+            }
+        }
+        
+        // 添加CSS动画关键帧
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.25); }
+                100% { transform: scale(1.1); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // 初始示例：点亮"甲"的星星
+        setTimeout(() => {
+            nameInput.value = '甲';
+            nameIndicator.textContent = `当前输入：甲`;
+            lightUpStar('甲');
+        }, 800);
+        
+        // 添加键盘事件，支持按回车键切换星星
+        nameInput.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                // 随机选择一个星星点亮
+                const names = ['甲', '乙', '丙', '丁'];
+                const randomName = names[Math.floor(Math.random() * names.length)];
+                this.value = randomName;
+                nameIndicator.textContent = `当前输入：${randomName}`;
+                lightUpStar(randomName);
+            }
+        });
+        
+        // 点击星星卡片也可以点亮星星
+        for (const key in starCards) {
+            starCards[key].addEventListener('click', function() {
+                nameInput.value = key;
+                nameIndicator.textContent = `当前输入：${key}`;
+                lightUpStar(key);
+            });
+        }
+        
+        // 添加输入框聚焦时的效果
+        nameInput.addEventListener('focus', function() {
+            this.select();
+        });
+    </script>
+</body>
+</html>
